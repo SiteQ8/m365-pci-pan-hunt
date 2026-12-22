@@ -4,8 +4,8 @@
 // ReportId. The name of the object is left out of the answer, because the number can be in it.
 CloudAppEvents
 | where Timestamp > ago(1d)
-| mv-expand PAN = extract_all(@"(?:^|[^0-9])(4[0-9]{12}(?:[0-9]{3})?)(?:[^0-9]|$)", tostring(RawEventData)) to typeof(string)
-| where isnotempty(PAN)
+| mv-expand PAN = extract_all(@"([0-9]{13,})", tostring(RawEventData)) to typeof(string)
+| where PAN matches regex @"^4[0-9]{12}(?:[0-9]{3})?$"
 | mv-apply i = range(0, strlen(PAN) - 1) to typeof(int) on (
     extend d = toint(substring(PAN, strlen(PAN) - 1 - i, 1))
     | summarize Luhn = sum(iff(i % 2 == 0, d, iff(d * 2 > 9, d * 2 - 9, d * 2)))

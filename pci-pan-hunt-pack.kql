@@ -7,39 +7,40 @@
 // Seven tables over thirty days take a while, so begin with one day.
 let lookback = 1d;
 let maskOutput = true;  // false shows the number in full
-// Visa, Mastercard with the 2 series, American Express, Discover, Diners and JCB, in one run of digits
-let extract_cc = (text:string) { extract_all(@"(?:^|[^0-9])(4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|2(?:22[1-9]|2[3-9][0-9]|[3-6][0-9]{2}|7[01][0-9]|720)[0-9]{12}|6(?:011[0-9]{2}|4[4-9][0-9]{3}|5[0-9]{4})[0-9]{10}|3[47][0-9]{13}|3(?:0[0-5]|[68][0-9])[0-9]{11}|35(?:2[89]|[3-8][0-9])[0-9]{12}|(?:2131|1800)[0-9]{11})(?:[^0-9]|$)", text) };
+// every run of thirteen digits or more, taken whole, so that of two numbers side by side neither is skipped
+let long_runs = (text:string) { extract_all(@"([0-9]{13,})", text) };
 let cc_mask = (cc:string) { iff(maskOutput, strcat(substring(cc, 0, 6), "******", substring(cc, strlen(cc) - 4, 4)), cc) };
 let Q_Email_Subject = EmailEvents
 | where Timestamp > ago(lookback)
-| mv-expand PAN = extract_cc(Subject) to typeof(string)
+| mv-expand PAN = long_runs(Subject) to typeof(string)
 | project Timestamp, Source = "Email", SubSource = "Subject", PAN, PrimaryEntity = SenderFromAddress, SecondaryEntity = RecipientEmailAddress, EvidenceId = NetworkMessageId;
 let Q_Email_Attach = EmailAttachmentInfo
 | where Timestamp > ago(lookback)
-| mv-expand PAN = extract_cc(FileName) to typeof(string)
+| mv-expand PAN = long_runs(FileName) to typeof(string)
 | project Timestamp, Source = "Email", SubSource = "AttachmentName", PAN, PrimaryEntity = SenderFromAddress, SecondaryEntity = RecipientEmailAddress, EvidenceId = NetworkMessageId;
 let Q_Email_Urls = EmailUrlInfo
 | where Timestamp > ago(lookback)
-| mv-expand PAN = extract_cc(Url) to typeof(string)
+| mv-expand PAN = long_runs(Url) to typeof(string)
 | project Timestamp, Source = "Email", SubSource = "Url", PAN, PrimaryEntity = UrlDomain, SecondaryEntity = "", EvidenceId = NetworkMessageId;
 let Q_CloudApps = CloudAppEvents
 | where Timestamp > ago(lookback)
-| mv-expand PAN = extract_cc(strcat(ObjectName, " ", tostring(RawEventData.ObjectId))) to typeof(string)
+| mv-expand PAN = long_runs(strcat(ObjectName, " ", tostring(RawEventData.ObjectId))) to typeof(string)
 | project Timestamp, Source = "CloudApp", SubSource = ActionType, PAN, PrimaryEntity = AccountDisplayName, SecondaryEntity = Application, EvidenceId = ReportId;
 let Q_Edr_Process = DeviceProcessEvents
 | where Timestamp > ago(lookback)
-| mv-expand PAN = extract_cc(ProcessCommandLine) to typeof(string)
+| mv-expand PAN = long_runs(ProcessCommandLine) to typeof(string)
 | project Timestamp, Source = "Endpoint", SubSource = "Process", PAN, PrimaryEntity = DeviceName, SecondaryEntity = AccountName, EvidenceId = tostring(ReportId);
 let Q_Edr_Files = DeviceFileEvents
 | where Timestamp > ago(lookback)
-| mv-expand PAN = extract_cc(strcat(FolderPath, " ", FileName)) to typeof(string)
+| mv-expand PAN = long_runs(strcat(FolderPath, " ", FileName)) to typeof(string)
 | project Timestamp, Source = "Endpoint", SubSource = "FileEvent", PAN, PrimaryEntity = DeviceName, SecondaryEntity = InitiatingProcessFileName, EvidenceId = tostring(ReportId);
 let Q_Edr_Net = DeviceNetworkEvents
 | where Timestamp > ago(lookback)
-| mv-expand PAN = extract_cc(RemoteUrl) to typeof(string)
+| mv-expand PAN = long_runs(RemoteUrl) to typeof(string)
 | project Timestamp, Source = "Endpoint", SubSource = "Network", PAN, PrimaryEntity = DeviceName, SecondaryEntity = RemoteIP, EvidenceId = tostring(ReportId);
 union Q_Email_Subject, Q_Email_Attach, Q_Email_Urls, Q_CloudApps, Q_Edr_Process, Q_Edr_Files, Q_Edr_Net
-| where isnotempty(PAN)
+// Visa, Mastercard with the 2 series, American Express, Discover, Diners and JCB
+| where PAN matches regex @"^(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|2(?:22[1-9]|2[3-9][0-9]|[3-6][0-9]{2}|7[01][0-9]|720)[0-9]{12}|6(?:011[0-9]{2}|4[4-9][0-9]{3}|5[0-9]{4})[0-9]{10}|3[47][0-9]{13}|3(?:0[0-5]|[68][0-9])[0-9]{11}|35(?:2[89]|[3-8][0-9])[0-9]{12}|(?:2131|1800)[0-9]{11})$"
 | distinct Timestamp, Source, SubSource, PAN, PrimaryEntity, SecondaryEntity, EvidenceId
 // the check digit: every second digit from the right is doubled, and the sum has to end in 0
 | mv-apply i = range(0, strlen(PAN) - 1) to typeof(int) on (
