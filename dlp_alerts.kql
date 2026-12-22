@@ -1,7 +1,33 @@
-// Alerts of a DLP policy about card numbers
-// Change first: Defender has no table named DLPEvents. These alerts are in AlertInfo, where ServiceSource is
-// "Microsoft Data Loss Prevention". The title of each one carries the name of your policy, so search Title for a
-// word from that name. The people and the files are in AlertEvidence: join it on AlertId.
-DLPEvents
-| where AlertType contains "Credit Card"
-| project Timestamp, User, AlertType, FileName, SiteUrl
+// Matches of a DLP policy about card numbers
+// The title of such a match carries the name of the policy, so write a word from the name of yours in the first line.
+// Needs a DLP policy in Microsoft Purview. Since October 2026 Defender keeps these matches as behaviours and raises no alert for them,
+// unless you turn that rule off under Settings, Microsoft Defender XDR, Alert tuning. So the query looks in both places.
+// Reads AlertInfo and AlertEvidence, and BehaviorInfo and BehaviorEntities, which are in preview.
+let PolicyWords = dynamic(["Credit Card", "Card Number", "PCI"]);
+let AsAlerts = AlertInfo
+    | where Timestamp > ago(7d)
+    | where ServiceSource == "Microsoft Data Loss Prevention"
+    | where Title has_any (PolicyWords)
+    | join kind=leftouter (
+        AlertEvidence
+        | where Timestamp > ago(7d)
+        | summarize
+            Accounts = make_set_if(AccountUpn, isnotempty(AccountUpn), 10),
+            Files = make_set_if(FileName, isnotempty(FileName), 10)
+            by AlertId
+    ) on AlertId
+    | project Timestamp, KeptAs = "Alert", Title, Accounts, Files, Id = AlertId;
+let AsBehaviours = BehaviorInfo
+    | where Timestamp > ago(7d)
+    | where Title has_any (PolicyWords) or Description has_any (PolicyWords)
+    | join kind=leftouter (
+        BehaviorEntities
+        | where Timestamp > ago(7d)
+        | summarize
+            Accounts = make_set_if(AccountUpn, isnotempty(AccountUpn), 10),
+            Files = make_set_if(FileName, isnotempty(FileName), 10)
+            by BehaviorId
+    ) on BehaviorId
+    | project Timestamp, KeptAs = "Behaviour", Title, Accounts, Files, Id = BehaviorId;
+union AsAlerts, AsBehaviours
+| order by Timestamp desc

@@ -1,7 +1,11 @@
-// Downloads of files whose name speaks of card data
-// Change first: Defender has no table named FileEvents. Downloads are in CloudAppEvents, where ActionType is
-// "FileDownloaded", the file is ObjectName and the person is AccountDisplayName.
-FileEvents
-| where ActionType == "Download"
-| where FileName contains "PCI" or FileName contains "credit card"
-| project Timestamp, User, FileName, ActionType
+// Downloads of files whose name speaks of card data, over seven days
+// Reads CloudAppEvents (Defender for Cloud Apps with Microsoft 365 connected). It sees the name of the file, not what is inside it.
+CloudAppEvents
+| where Timestamp > ago(7d)
+| where ActionType in ("FileDownloaded", "FileSyncDownloadedFull")
+| extend
+    FileName = tostring(RawEventData.SourceFileName),
+    Site = tostring(RawEventData.SiteUrl)
+| where FileName matches regex @"(?i)(^|[^a-z])pci([^a-z]|$)|credit.?card|card.?(number|data|holder)|cardholder|(^|[^a-z])pan([^a-z]|$)"
+| project Timestamp, AccountDisplayName, ActionType, FileName, Site, IPAddress, CountryCode
+| order by Timestamp desc

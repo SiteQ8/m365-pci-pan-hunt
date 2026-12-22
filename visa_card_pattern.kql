@@ -1,7 +1,15 @@
-// A Visa number in the audit records of Microsoft 365
-// Change first: AuditLogs records changes in Entra and has no LogMessage. The audit records of Microsoft 365 are in
-// CloudAppEvents, with the whole record in RawEventData: search tostring(RawEventData). Put \b on both sides of the
-// pattern, or it finds a Visa number inside every long number.
-AuditLogs
-| where LogMessage matches regex @"4[0-9]{12}(?:[0-9]{3})?"
-| project Timestamp, User, LogMessage
+// A Visa number with the right check digit in the audit records of Microsoft 365, with its middle hidden
+// Reads CloudAppEvents (Defender for Cloud Apps with Microsoft 365 connected), whose RawEventData holds the whole record.
+// The number of a transaction can have the same shape and pass the same check, so look at the record before you act: find it by its
+// ReportId. The name of the object is left out of the answer, because the number can be in it.
+CloudAppEvents
+| where Timestamp > ago(1d)
+| mv-expand PAN = extract_all(@"(?:^|[^0-9])(4[0-9]{12}(?:[0-9]{3})?)(?:[^0-9]|$)", tostring(RawEventData)) to typeof(string)
+| where isnotempty(PAN)
+| mv-apply i = range(0, strlen(PAN) - 1) to typeof(int) on (
+    extend d = toint(substring(PAN, strlen(PAN) - 1 - i, 1))
+    | summarize Luhn = sum(iff(i % 2 == 0, d, iff(d * 2 > 9, d * 2 - 9, d * 2)))
+)
+| where Luhn % 10 == 0
+| project Timestamp, AccountDisplayName, Application, ActionType, PAN = strcat(substring(PAN, 0, 6), "******", substring(PAN, strlen(PAN) - 4, 4)), ReportId
+| order by Timestamp desc

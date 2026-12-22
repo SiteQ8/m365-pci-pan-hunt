@@ -1,17 +1,28 @@
-// Card numbers in a subject line, in the name of a shared file and in a chat
-// Change first:
-// - In EmailEvents write Subject, SenderFromAddress and RecipientEmailAddress for EmailSubject, Sender and Recipient.
-// - Shared files are in CloudAppEvents: the name is ObjectName and the person is AccountDisplayName.
-// - No table holds the text of a Teams message, so the third query has nothing to read. A DLP policy in Microsoft
-//   Purview reads chats.
+// Three short queries to begin with. An empty line separates them: put the cursor in one and run it.
+
+// 1. A long number in the subject of a message, in one run or in groups
+// Reads EmailEvents (Defender for Office 365 Plan 2). The check digit is not worked out here: pci-pan-hunt-pack.kql does that. The subject is
+// shown with all but the last four digits hidden.
 EmailEvents
-| where EmailSubject matches regex @"\b(?:\d[ -]*?){13,16}\b"
-| project Timestamp, Sender, Recipient, EmailSubject
+| where Timestamp > ago(7d)
+| where Subject matches regex @"(?:^|[^0-9])(?:[0-9][ -]?){12,15}[0-9](?:[^0-9]|$)"
+| project Timestamp, SenderFromAddress, RecipientEmailAddress, NetworkMessageId, Subject = replace_regex(Subject, @"[0-9](?:[ -]?[0-9]){8,11}((?:[ -]?[0-9]){4})", @"************\1")
+| order by Timestamp desc
 
-SharePointFileEvents
-| where FileName contains "PCI" or FileName contains "credit card"
-| project Timestamp, User, FileName, SiteUrl
+// 2. A file in SharePoint, OneDrive or Teams whose name speaks of card data
+// Reads CloudAppEvents (Defender for Cloud Apps with Microsoft 365 connected).
+CloudAppEvents
+| where Timestamp > ago(7d)
+| extend FileName = tostring(RawEventData.SourceFileName)
+| where FileName matches regex @"(?i)(^|[^a-z])pci([^a-z]|$)|credit.?card|card.?(number|data|holder)|cardholder"
+| summarize Actions = make_set(ActionType), People = make_set(AccountDisplayName, 20), LastUse = max(Timestamp) by FileName, Path = tostring(RawEventData.ObjectId)
+| order by LastUse desc
 
-TeamsMessages
-| where MessageBody matches regex @"\b(?:\d[ -]*?){13,16}\b"
-| project Timestamp, Sender, MessageBody
+// 3. A long number in the snippet of a Teams message, in one run or in groups
+// Reads MessageContents. Your account needs the Preview role as well, and the table holds a snippet of the messages it covers, not every
+// message in full.
+MessageContents
+| where Timestamp > ago(7d)
+| where MessageSnippet matches regex @"(?:^|[^0-9])(?:[0-9][ -]?){12,15}[0-9](?:[^0-9]|$)"
+| project Timestamp, SenderEmailAddress, ThreadType, ThreadName, TeamsMessageId
+| order by Timestamp desc
