@@ -1,20 +1,10 @@
-# Contributing to m365-pci-pan-hunt
+# Contributing
 
-Thank you for considering contributing!
+A new query is welcome when it looks in a place that is not in the table of the README yet.
 
-## How to contribute
+- Say in its first lines what it finds and which tables it reads.
+- Run it on a tenant before you send it, and say over how many days.
+- Keep the number hidden in the result.
+- Use only numbers that a card brand publishes for testing, such as 4242 4242 4242 4242.
 
-- Fork the repository
-- Create a new branch
-- Submit a pull request
-- Wait for review and feedback
-
-## Reporting Issues
-
-- Please open issues for bugs, feature requests, or suggestions
-
-## Coding Standards
-
-- Write clear, commented code
-- Add documentation for new functionality
-- Include sample data or queries for new hunting scenarios
+Never paste a result that holds a real number, in full or in part, into an issue.

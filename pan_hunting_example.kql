@@ -1,5 +1,9 @@
-// Example KQL for hunting PCI/PAN data in Microsoft 365 logs
-
+// Card numbers in a subject line, in the name of a shared file and in a chat
+// Change first:
+// - In EmailEvents write Subject, SenderFromAddress and RecipientEmailAddress for EmailSubject, Sender and Recipient.
+// - Shared files are in CloudAppEvents: the name is ObjectName and the person is AccountDisplayName.
+// - No table holds the text of a Teams message, so the third query has nothing to read. A DLP policy in Microsoft
+//   Purview reads chats.
 EmailEvents
 | where EmailSubject matches regex @"\b(?:\d[ -]*?){13,16}\b"
 | project Timestamp, Sender, Recipient, EmailSubject

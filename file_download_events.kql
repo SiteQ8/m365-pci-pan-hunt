@@ -1,5 +1,6 @@
-// File download events with possible PCI/PAN keywords
-
+// Downloads of files whose name speaks of card data
+// Change first: Defender has no table named FileEvents. Downloads are in CloudAppEvents, where ActionType is
+// "FileDownloaded", the file is ObjectName and the person is AccountDisplayName.
 FileEvents
 | where ActionType == "Download"
 | where FileName contains "PCI" or FileName contains "credit card"

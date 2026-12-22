@@ -1,5 +1,7 @@
-// DLP (Data Loss Prevention) alerts for PCI/PAN data in Microsoft 365
-
+// Alerts of a DLP policy about card numbers
+// Change first: Defender has no table named DLPEvents. These alerts are in AlertInfo, where ServiceSource is
+// "Microsoft Data Loss Prevention". The title of each one carries the name of your policy, so search Title for a
+// word from that name. The people and the files are in AlertEvidence: join it on AlertId.
 DLPEvents
 | where AlertType contains "Credit Card"
 | project Timestamp, User, AlertType, FileName, SiteUrl

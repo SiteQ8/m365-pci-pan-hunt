@@ -1,5 +1,7 @@
-// Visa card pattern detection in audit logs
-
+// A Visa number in the audit records of Microsoft 365
+// Change first: AuditLogs records changes in Entra and has no LogMessage. The audit records of Microsoft 365 are in
+// CloudAppEvents, with the whole record in RawEventData: search tostring(RawEventData). Put \b on both sides of the
+// pattern, or it finds a Visa number inside every long number.
 AuditLogs
 | where LogMessage matches regex @"4[0-9]{12}(?:[0-9]{3})?"
 | project Timestamp, User, LogMessage

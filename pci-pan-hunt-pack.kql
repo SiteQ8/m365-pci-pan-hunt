@@ -1,7 +1,19 @@
-// ======================================================================
-// PCI DSS: Credit Card PAN Unified Hunt Pack (Email + Cloud Apps + Endpoints)
-// ======================================================================
-
+// Card numbers in mail, cloud apps and endpoints
+// Looks in subject lines, attachment names, links, cloud activity, command lines, file names and addresses, keeps the
+// numbers whose check digit is right, and shows the first six and the last four.
+// Reads EmailEvents, EmailAttachmentInfo, EmailUrlInfo, CloudAppEvents, DeviceProcessEvents, DeviceFileEvents and
+// DeviceNetworkEvents.
+//
+// It stops with an error as it is written. Change this first:
+// - luhn_check: toscalar cannot work on a value from a row. Work out the sum with mv-apply over the digits instead.
+// - cc_regex: extract_all needs a group. Put round brackets around the whole pattern.
+// - shape: a function cannot begin with project. End each source with a project of its own.
+// - make_set works only inside summarize. Show RecipientEmailAddress itself.
+// - "\" opens a string that never closes. Write "\\".
+// - DeviceNetworkEvents has no Url, and CloudAppEvents has no Description and no EventOriginalType. Take them out.
+// - iff cannot choose between two tables. Put the switch in the where of each source.
+// It has empty lines inside, so select all of it before you run it.
+//
 // ----------------------------
 // 0) Parameters (edit here)
 // ----------------------------
