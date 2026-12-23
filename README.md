@@ -1,13 +1,12 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="about/logo-dark.svg">
-    <img src="about/logo.svg" height="84" alt="m365-pci-pan-hunt">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="about/mark.svg" width="36" height="36" alt="" align="center"> m365-pci-pan-hunt
 
-# m365-pci-pan-hunt
+<!-- film -->
+![Ten seconds of a query that reads ten lines from seven logs: they line up at the card number, and its middle is hidden in all of them](about/flow.gif)
+
+Did a card number pass through a subject line or a file name? Queries that catch it.
+
+**[How it works](https://github.3li.info/m365-pci-pan-hunt/)** | [بالعربية](#بالعربية)
+<!-- /film -->
 
 A card number travels further than the card system. Someone puts it in a subject line, names a file after it or passes it to a script, and from there it lands in a log that nobody counted as card data. These queries in KQL look for it in the logs of Microsoft Defender XDR.
 
@@ -67,35 +66,31 @@ Open Hunting, then Advanced hunting, in the [Defender portal](https://security.m
 A search with no result covers only these places and these days.
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-m365-pci-pan-hunt is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+The seven places where a card number shows up, each with its table, are in chapter 10 of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). What a team does when it finds one is in chapter 17.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a card number turns up in a place nobody had counted, it becomes a line in the query and an example in the book’s account of the scope of PCI DSS. It adds:
-
-- Seven places where a card number shows up outside the card system, each with the table that reveals it (chapter 10, Data Protection and Privacy Engineering)
-- What a team does when it finds a card number where it does not belong, as PCI DSS asks in requirement 12.10.7 (chapter 17, Financial Services Security)
+m365-pci-pan-hunt is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+هل مر رقم بطاقة في عنوان رسالة أو اسم ملف؟ هذه الاستعلامات تكشفه.
 
-استعلامات بلغة KQL تبحث عن أرقام البطاقات في سجلات Microsoft Defender، في عنوان رسالة أو اسم ملف أو رابط أو سطر أوامر، وهي مواضع يمر بها الرقم ولا يعدها أحد من بيانات البطاقات.
+**[شرحها](https://github.3li.info/m365-pci-pan-hunt/ar/)**
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+المواضع السبعة التي يظهر فيها رقم البطاقة، ومع كل موضع جدوله، في الفصل 11 من كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/)، وما يفعله الفريق حين يعثر على رقم في الفصل 4.
 
-إذا ظهر رقم بطاقة في موضع لم يحسب له حساب صار سطرا في الاستعلام ومثالا في شرح الكتاب لنطاق معيار PCI DSS.
-
-- ما يفعله الفريق حين يعثر على رقم بطاقة في غير موضعه، كما يطلب معيار PCI DSS في البند 12.10.7 (الفصل 4، الحوكمة والسياسات والأطر والامتثال)
-- سبعة مواضع يظهر فيها رقم البطاقة خارج نظام البطاقات، ومع كل موضع الجدول الذي يكشفه (الفصل 11، أمن البيانات والخصوصية)
+&rlm;m365-pci-pan-hunt من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 
